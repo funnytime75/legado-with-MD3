@@ -302,6 +302,9 @@ object MainNavigator {
                     MainIntent.EXTRA_CHAPTER_CHANGED,
                     false
                 ) == true,
+                chapterIndex = intent?.getIntExtra(MainIntent.EXTRA_CHAPTER_INDEX, -1) ?: -1,
+                chapterPos = intent?.getIntExtra(MainIntent.EXTRA_CHAPTER_POS, -1) ?: -1,
+                bookmarkText = intent?.getStringExtra(MainIntent.EXTRA_BOOKMARK_TEXT),
             )
             MainRouteConst.ROUTE_SEARCH -> MainRouteSearch(
                 key = intent?.getStringExtra(MainIntent.EXTRA_SEARCH_KEY),

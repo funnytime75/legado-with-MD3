@@ -304,7 +304,11 @@ sealed interface ReadBookIntent {
     data class AddSourceAsNewBook(val book: Book, val toc: List<BookChapter>) : ReadBookIntent
 
     // Activity result intents
-    data class OpenChapterResult(val index: Int, val chapterPos: Int) : ReadBookIntent
+    data class OpenChapterResult(
+        val index: Int,
+        val chapterPos: Int,
+        val bookmarkText: String? = null
+    ) : ReadBookIntent
     data object SourceEditResult : ReadBookIntent
     data object ReplaceRuleResult : ReadBookIntent
     data class BookInfoResult(val bookDeleted: Boolean) : ReadBookIntent

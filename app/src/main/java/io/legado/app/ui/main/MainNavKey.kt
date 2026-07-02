@@ -86,6 +86,9 @@ data class MainRouteReadBook(
     val readAloud: Boolean = false,
     val inBookshelf: Boolean = true,
     val chapterChanged: Boolean = false,
+    val chapterIndex: Int = -1,
+    val chapterPos: Int = -1,
+    val bookmarkText: String? = null,
 ) : MainRoute
 
 @Serializable

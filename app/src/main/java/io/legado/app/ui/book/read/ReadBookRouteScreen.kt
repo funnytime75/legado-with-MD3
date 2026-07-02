@@ -46,7 +46,7 @@ import io.legado.app.ui.book.read.page.ReadView
 import io.legado.app.ui.book.read.page.entities.PageDirection
 import io.legado.app.ui.book.searchContent.SearchContentResult
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
-import io.legado.app.ui.book.toc.TocActivityResult
+import io.legado.app.ui.book.toc.TocReadActivityResult
 import io.legado.app.ui.book.toc.rule.TxtTocRuleActivity
 import io.legado.app.ui.browser.WebViewActivity
 import io.legado.app.ui.login.SourceLoginActivity
@@ -128,9 +128,15 @@ fun ReadBookRouteScreen(
 
     // ── ActivityResult Launchers ──────────────────────────────────────
 
-    val tocLauncher = rememberLauncherForActivityResult(TocActivityResult()) { result ->
-        result?.let { (index, chapterPos, _) ->
-            viewModel.onIntent(ReadBookIntent.OpenChapterResult(index, chapterPos))
+    val tocLauncher = rememberLauncherForActivityResult(TocReadActivityResult()) { result ->
+        result?.let {
+            viewModel.onIntent(
+                ReadBookIntent.OpenChapterResult(
+                    it.index,
+                    it.chapterPos,
+                    it.bookmarkText
+                )
+            )
         }
     }
 

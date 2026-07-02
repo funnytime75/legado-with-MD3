@@ -67,8 +67,10 @@ class ReadMangaViewModel(
                 bookUrl.isNullOrEmpty() -> appDb.bookDao.lastReadBook
                 else -> appDb.bookDao.getBook(bookUrl)
             } ?: ReadManga.book
+            val chapterIndex = intent.getIntExtra("index", -1)
+            val chapterPos = intent.getIntExtra("chapterPos", -1)
             when {
-                book != null -> initManga(book)
+                book != null -> initManga(book, chapterIndex, chapterPos)
                 else -> context.getString(R.string.no_book)//没有找到书
             }
         }.onSuccess {
@@ -81,7 +83,7 @@ class ReadMangaViewModel(
         }
     }
 
-    private suspend fun initManga(book: Book) {
+    private suspend fun initManga(book: Book, targetChapterIndex: Int = -1, targetChapterPos: Int = -1) {
         val isSameBook = ReadManga.book?.bookUrl == book.bookUrl
         if (isSameBook) {
             ReadManga.upData(book)
@@ -100,14 +102,20 @@ class ReadMangaViewModel(
             return
         }
 
+        val hasTargetChapter = targetChapterIndex >= 0 && targetChapterIndex < ReadManga.simulatedChapterSize
+        if (hasTargetChapter) {
+            ReadManga.durChapterIndex = targetChapterIndex
+            ReadManga.durChapterPos = targetChapterPos.takeIf { it >= 0 } ?: 0
+        }
+
         //开始加载内容
-        if (!isSameBook) {
+        if (!isSameBook || hasTargetChapter) {
             ReadManga.loadContent()
         } else {
             ReadManga.loadOrUpContent()
         }
 
-        if (ReadManga.chapterChanged) {
+        if (ReadManga.chapterChanged || hasTargetChapter) {
             // 有章节跳转不同步阅读进度
             ReadManga.chapterChanged = false
         } else if (!isSameBook) {

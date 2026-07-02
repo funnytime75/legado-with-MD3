@@ -17,6 +17,9 @@ object MainIntent {
     const val EXTRA_READ_ALOUD = "readAloud"
     const val EXTRA_IN_BOOKSHELF = "inBookshelf"
     const val EXTRA_CHAPTER_CHANGED = "chapterChanged"
+    const val EXTRA_CHAPTER_INDEX = "index"
+    const val EXTRA_CHAPTER_POS = "chapterPos"
+    const val EXTRA_BOOKMARK_TEXT = "bookmarkText"
     const val EXTRA_EXPLORE_NAME = "exploreName"
     const val EXTRA_SOURCE_URL = "sourceUrl"
     const val EXTRA_EXPLORE_URL = "exploreUrl"
@@ -109,6 +112,9 @@ object MainIntent {
         readAloud: Boolean = false,
         inBookshelf: Boolean = true,
         chapterChanged: Boolean = false,
+        chapterIndex: Int = -1,
+        chapterPos: Int = -1,
+        bookmarkText: String? = null,
     ): Intent {
         return createLauncherIntent(context).apply {
             putExtra(EXTRA_START_ROUTE, MainRouteConst.ROUTE_READ_BOOK)
@@ -116,6 +122,9 @@ object MainIntent {
             putExtra(EXTRA_READ_ALOUD, readAloud)
             putExtra(EXTRA_IN_BOOKSHELF, inBookshelf)
             putExtra(EXTRA_CHAPTER_CHANGED, chapterChanged)
+            putExtra(EXTRA_CHAPTER_INDEX, chapterIndex)
+            putExtra(EXTRA_CHAPTER_POS, chapterPos)
+            bookmarkText?.let { putExtra(EXTRA_BOOKMARK_TEXT, it) }
         }
     }
 

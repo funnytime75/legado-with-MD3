@@ -125,7 +125,7 @@ fun TocScreen(
     onBackClick: () -> Unit,
     onChapterClick: (Int) -> Unit,
     onOpenReplaceRule: (ReplaceEditRoute?) -> Unit,
-    onBookmarkClick: (chapterIndex: Int, chapterPos: Int) -> Unit,
+    onBookmarkClick: (Bookmark) -> Unit,
 ) {
 
     val context = LocalContext.current
@@ -592,9 +592,11 @@ fun TocScreen(
 
                     1 -> BookmarkListContent(
                         viewModel = viewModel,
-                        onBookmarkLongClick = onBookmarkClick,
-                        onBookmarkClick = { bookmark ->
+                        onBookmarkLongClick = { bookmark ->
                             editingBookmark = bookmark
+                        },
+                        onBookmarkClick = { bookmark ->
+                            onBookmarkClick(bookmark)
                         },
                         contentPadding = adaptiveContentPaddingOnlyVertical(
                             top = padding.calculateTopPadding(),
@@ -843,7 +845,7 @@ fun ChapterItem(
 @Composable
 fun BookmarkListContent(
     viewModel: TocViewModel,
-    onBookmarkLongClick: (chapterIndex: Int, chapterPos: Int) -> Unit,
+    onBookmarkLongClick: (Bookmark) -> Unit,
     onBookmarkClick: (Bookmark) -> Unit,
     contentPadding: PaddingValues
 ) {
@@ -897,7 +899,7 @@ fun BookmarkListContent(
                         onBookmarkClick(bookmark.raw)
                     },
                     onLongClick = {
-                        onBookmarkLongClick(bookmark.chapterIndex, bookmark.chapterPos)
+                        onBookmarkLongClick(bookmark.raw)
                     }
                 )
             }

@@ -29,13 +29,16 @@ class BookInfoActivity : BaseComposeActivity(), VariableDialog.Callback {
             onOpenSearch = { keyword ->
                 startActivity(MainActivity.createSearchIntent(this, key = keyword))
             },
-            onOpenReader = { bookUrl, inBookshelf, chapterChanged ->
+            onOpenReader = { bookUrl, inBookshelf, chapterChanged, chapterIndex, chapterPos, bookmarkText ->
                 startActivity(
                     MainActivity.createReadBookIntent(
                         context = this,
                         bookUrl = bookUrl,
                         inBookshelf = inBookshelf,
                         chapterChanged = chapterChanged,
+                        chapterIndex = chapterIndex,
+                        chapterPos = chapterPos,
+                        bookmarkText = bookmarkText,
                     )
                 )
             },

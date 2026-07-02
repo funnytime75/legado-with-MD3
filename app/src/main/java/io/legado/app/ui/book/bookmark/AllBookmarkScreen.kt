@@ -34,6 +34,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -124,6 +125,12 @@ fun AllBookmarkScreen(
         uri?.let {
             viewModel.exportBookmark(it, pendingExportIsMd)
             Toast.makeText(context, "开始导出...", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.openReaderIntent.collect { intent ->
+            context.startActivity(intent)
         }
     }
 
@@ -282,8 +289,7 @@ fun AllBookmarkScreen(
                                                         modifier = Modifier.fillMaxWidth(),
                                                         isDur = false,
                                                         onClick = {
-                                                            editingBookmark = bookmarkUi.rawBookmark
-                                                            showBottomSheet = true
+                                                            viewModel.openBookmark(bookmarkUi.rawBookmark)
                                                         },
                                                         onLongClick = {
                                                             editingBookmark = bookmarkUi.rawBookmark

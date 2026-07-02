@@ -51,6 +51,7 @@ import io.legado.app.model.SourceCallBack
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.localBook.LocalBook
 import io.legado.app.model.webBook.WebBook
+import io.legado.app.ui.book.toc.TocReadResult
 import io.legado.app.ui.config.coverConfig.CoverConfig
 import io.legado.app.ui.main.MainIntent
 import io.legado.app.ui.widget.components.image.cover.buildCoverImageRequest
@@ -357,18 +358,31 @@ class BookInfoViewModel(
         }
     }
 
-    fun onTocResult(result: Triple<Int, Int, Boolean>?) {
+    fun onTocResult(result: TocReadResult?) {
         if (result == null) {
             if (!inBookshelf) {
                 delBook()
             }
             return
         }
-        chapterChanged = result.third
+        chapterChanged = result.chapterChanged
         val book = currentBook ?: return
+        if (result.isBookmark) {
+            emitEffect(
+                BookInfoEffect.OpenReader(
+                    book = book.uiCopy(),
+                    inBookshelf = inBookshelf,
+                    chapterChanged = chapterChanged,
+                    chapterIndex = result.index,
+                    chapterPos = result.chapterPos,
+                    bookmarkText = result.bookmarkText,
+                )
+            )
+            return
+        }
         execute {
-            book.durChapterIndex = result.first
-            book.durChapterPos = result.second
+            book.durChapterIndex = result.index
+            book.durChapterPos = result.chapterPos
             appDb.bookDao.update(book)
             book
         }.onSuccess {

@@ -116,12 +116,18 @@ open class MainActivity : BaseComposeActivity(), VariableDialog.Callback {
             readAloud: Boolean = false,
             inBookshelf: Boolean = true,
             chapterChanged: Boolean = false,
+            chapterIndex: Int = -1,
+            chapterPos: Int = -1,
+            bookmarkText: String? = null,
         ): Intent = MainIntent.createReadBookIntent(
             context = context,
             bookUrl = bookUrl,
             readAloud = readAloud,
             inBookshelf = inBookshelf,
             chapterChanged = chapterChanged,
+            chapterIndex = chapterIndex,
+            chapterPos = chapterPos,
+            bookmarkText = bookmarkText,
         )
 
         fun createSearchIntent(

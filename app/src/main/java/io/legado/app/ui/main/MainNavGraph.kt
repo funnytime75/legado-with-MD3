@@ -356,6 +356,9 @@ fun MainActivity.mainEntryProvider(
                 readAloud = route.readAloud,
                 inBookshelf = route.inBookshelf,
                 chapterChanged = route.chapterChanged,
+                chapterIndex = route.chapterIndex,
+                chapterPos = route.chapterPos,
+                bookmarkText = route.bookmarkText,
             )
         }
         val effectsReady = remember(readBookViewModel) { CompletableDeferred<Unit>() }
@@ -644,12 +647,15 @@ fun MainActivity.mainEntryProvider(
             onOpenSearch = { keyword ->
                 onNavigateToRoute(MainRouteSearch(key = keyword))
             },
-            onOpenReader = { bookUrl, inBookshelf, chapterChanged ->
+            onOpenReader = { bookUrl, inBookshelf, chapterChanged, chapterIndex, chapterPos, bookmarkText ->
                 onNavigateToRoute(
                     MainRouteReadBook(
                         bookUrl = bookUrl,
                         inBookshelf = inBookshelf,
                         chapterChanged = chapterChanged,
+                        chapterIndex = chapterIndex,
+                        chapterPos = chapterPos,
+                        bookmarkText = bookmarkText,
                     )
                 )
             },

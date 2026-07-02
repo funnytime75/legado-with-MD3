@@ -30,10 +30,12 @@ class TocActivity : BaseComposeActivity() {
                 val intent = ReplaceRuleActivity.startIntent(context, editRoute)
                 context.startActivity(intent)
             },
-            onBookmarkClick = { index, pos ->
+            onBookmarkClick = { bookmark ->
                 val data = Intent().apply {
-                    putExtra("index", index)
-                    putExtra("chapterPos", pos)
+                    putExtra("index", bookmark.chapterIndex)
+                    putExtra("chapterPos", bookmark.chapterPos)
+                    putExtra(TocActivityResult.EXTRA_BOOKMARK_TEXT, bookmark.bookText)
+                    putExtra(TocActivityResult.EXTRA_IS_BOOKMARK, true)
                 }
                 setResult(RESULT_OK, data)
                 finish()

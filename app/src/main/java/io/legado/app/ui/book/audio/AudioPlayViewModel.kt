@@ -30,6 +30,18 @@ class AudioPlayViewModel(application: Application) : BaseViewModel(application) 
             val book = appDb.bookDao.getBook(bookUrl) ?: return@execute
             inBookshelf = intent.getBooleanExtra("inBookshelf", true)
             initBook(book)
+            val chapterIndex = intent.getIntExtra("index", -1)
+            val chapterPos = intent.getIntExtra("chapterPos", -1)
+            if (chapterIndex >= 0 && chapterIndex < simulatedChapterSize) {
+                if (durChapterIndex != chapterIndex) {
+                    stopPlay()
+                }
+                durChapterIndex = chapterIndex
+                durChapterPos = chapterPos.takeIf { it >= 0 } ?: 0
+                durPlayUrl = ""
+                durAudioSize = 0
+                upDurChapter()
+            }
         }.onFinally {
             saveRead()
         }

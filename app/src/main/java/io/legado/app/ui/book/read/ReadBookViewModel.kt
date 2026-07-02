@@ -336,7 +336,7 @@ class ReadBookViewModel(
             is ReadBookIntent.ChangeSourceBook -> changeTo(intent.book)
             is ReadBookIntent.ChangeSource -> changeTo(intent.book, intent.toc)
             is ReadBookIntent.AddSourceAsNewBook -> addToBookshelf(intent.book, intent.toc)
-            is ReadBookIntent.OpenChapterResult -> openChapter(intent.index, intent.chapterPos)
+            is ReadBookIntent.OpenChapterResult -> openBookmarkChapter(intent)
             is ReadBookIntent.SourceEditResult -> upBookSource()
             is ReadBookIntent.ReplaceRuleResult -> replaceRuleChanged()
             is ReadBookIntent.BookInfoResult -> {
@@ -1508,7 +1508,7 @@ class ReadBookViewModel(
                 bookAuthor = book.author,
                 chapterIndex = chapter.chapter.index,
                 chapterName = chapter.title,
-                chapterPos = ReadBook.durPageIndex,
+                chapterPos = page.chapterPosition,
                 bookText = page.text,
                 content = "",
             )
@@ -2018,7 +2018,10 @@ class ReadBookViewModel(
         execute {
             syncReadPreferencesSnapshot()
             ReadBook.inBookshelf = intent.getBooleanExtra("inBookshelf", true)
-            ReadBook.chapterChanged = intent.getBooleanExtra("chapterChanged", false)
+            val index = intent.getIntExtra("index", -1)
+            val chapterPos = intent.getIntExtra("chapterPos", -1)
+            val hasTargetChapter = index >= 0 && chapterPos >= 0
+            ReadBook.chapterChanged = intent.getBooleanExtra("chapterChanged", false) || hasTargetChapter
             val bookUrl = intent.getStringExtra("bookUrl")
             val book = when {
                 bookUrl.isNullOrEmpty() -> appDb.bookDao.lastReadBook
@@ -2031,11 +2034,11 @@ class ReadBookViewModel(
                     AppLog.put("未找到书籍\nbookUrl:$bookUrl")
                 }
             }
-            val index = intent.getIntExtra("index", -1)
-            val chapterPos = intent.getIntExtra("chapterPos", -1)
-            if (index >= 0 && chapterPos >= 0) {
+            if (hasTargetChapter) {
                 ReadBook.saveCurrentBookProgress()
-                openChapter(index, chapterPos)
+                val bookmarkText = intent.getStringExtra("bookmarkText")
+                val targetChapterPos = resolveBookmarkChapterPos(index, chapterPos, bookmarkText)
+                openChapter(index, targetChapterPos)
             }
         }.onSuccess {
             success?.invoke()
@@ -2333,6 +2336,43 @@ class ReadBookViewModel(
 
     fun openChapter(index: Int, durChapterPos: Int = 0, success: (() -> Unit)? = null) {
         ReadBook.openChapter(index, durChapterPos, success = success)
+    }
+
+    private fun openBookmarkChapter(intent: ReadBookIntent.OpenChapterResult) {
+        viewModelScope.launch(IO) {
+            val chapterPos = resolveBookmarkChapterPos(
+                index = intent.index,
+                chapterPos = intent.chapterPos,
+                bookmarkText = intent.bookmarkText
+            )
+            withContext(Main) {
+                openChapter(intent.index, chapterPos)
+            }
+        }
+    }
+
+    private fun resolveBookmarkChapterPos(
+        index: Int,
+        chapterPos: Int,
+        bookmarkText: String?
+    ): Int {
+        val normalizedPos = chapterPos.takeIf { it >= 0 } ?: 0
+        val text = bookmarkText?.takeIf { it.isNotBlank() } ?: return normalizedPos
+        val book = ReadBook.book ?: return 0
+        val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, index) ?: return 0
+        val rawContent = BookHelp.getContent(book, chapter) ?: return 0
+        val content = ContentProcessor.get(book.name, book.origin)
+            .getContent(book, chapter, rawContent, includeTitle = false)
+            .toString()
+        val matchesSavedPos = normalizedPos >= 0 &&
+                normalizedPos + text.length <= content.length &&
+                content.regionMatches(normalizedPos, text, 0, text.length)
+        val textPos = content.indexOf(text)
+        return when {
+            matchesSavedPos -> normalizedPos
+            textPos >= 0 -> textPos
+            else -> 0
+        }
     }
 
     fun removeFromBookshelf(success: (() -> Unit)? = null) {

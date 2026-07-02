@@ -27,7 +27,7 @@ import io.legado.app.ui.book.audio.AudioPlayActivity
 import io.legado.app.ui.book.info.edit.BookInfoEditActivity
 import io.legado.app.ui.book.manga.ReadMangaActivity
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
-import io.legado.app.ui.book.toc.TocActivityResult
+import io.legado.app.ui.book.toc.TocReadActivityResult
 import io.legado.app.ui.config.otherConfig.OtherConfig
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.login.SourceLoginActivity
@@ -51,7 +51,14 @@ fun BookInfoRouteScreen(
     onBack: () -> Unit,
     onFinish: (resultCode: Int?, afterTransition: Boolean) -> Unit,
     onOpenSearch: (String) -> Unit,
-    onOpenReader: (bookUrl: String, inBookshelf: Boolean, chapterChanged: Boolean) -> Unit = { _, _, _ -> },
+    onOpenReader: (
+        bookUrl: String,
+        inBookshelf: Boolean,
+        chapterChanged: Boolean,
+        chapterIndex: Int,
+        chapterPos: Int,
+        bookmarkText: String?,
+    ) -> Unit = { _, _, _, _, _, _ -> },
     onNavigateToBookInfo: (name: String?, author: String?, bookUrl: String, origin: String?, coverPath: String?) -> Unit = { _, _, _, _, _ -> },
     onNavigateToExploreShow: (title: String?, sourceUrl: String, exploreUrl: String?) -> Unit = { _, _, _ -> },
     sharedTransitionScope: SharedTransitionScope? = null,
@@ -63,7 +70,7 @@ fun BookInfoRouteScreen(
     val activity = context as AppCompatActivity
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    val tocActivityResult = rememberLauncherForActivityResult(TocActivityResult()) {
+    val tocActivityResult = rememberLauncherForActivityResult(TocReadActivityResult()) {
         viewModel.onTocResult(it)
     }
     val localBookTreeSelect = rememberLauncherForActivityResult(HandleFileContract()) {
@@ -147,6 +154,9 @@ fun BookInfoRouteScreen(
                             effect.book.bookUrl,
                             effect.inBookshelf,
                             effect.chapterChanged,
+                            effect.chapterIndex,
+                            effect.chapterPos,
+                            effect.bookmarkText,
                         )
                         return@collectLatest
                     }
@@ -155,6 +165,8 @@ fun BookInfoRouteScreen(
                             putExtra("bookUrl", effect.book.bookUrl)
                             putExtra("inBookshelf", effect.inBookshelf)
                             putExtra("chapterChanged", effect.chapterChanged)
+                            putExtra("index", effect.chapterIndex)
+                            putExtra("chapterPos", effect.chapterPos)
                         }
                     )
                 }

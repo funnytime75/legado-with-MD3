@@ -7,6 +7,11 @@ import androidx.activity.result.contract.ActivityResultContract
 
 class TocActivityResult : ActivityResultContract<String, Triple<Int, Int, Boolean>?>() {
 
+    companion object {
+        const val EXTRA_BOOKMARK_TEXT = "bookmarkText"
+        const val EXTRA_IS_BOOKMARK = "isBookmark"
+    }
+
     override fun createIntent(context: Context, input: String): Intent {
         return Intent(context, TocActivity::class.java)
             .putExtra("bookUrl", input)
@@ -23,5 +28,34 @@ class TocActivityResult : ActivityResultContract<String, Triple<Int, Int, Boolea
             }
         }
         return null
+    }
+}
+
+data class TocReadResult(
+    val index: Int,
+    val chapterPos: Int,
+    val chapterChanged: Boolean,
+    val bookmarkText: String?,
+    val isBookmark: Boolean,
+)
+
+class TocReadActivityResult : ActivityResultContract<String, TocReadResult?>() {
+
+    override fun createIntent(context: Context, input: String): Intent {
+        return Intent(context, TocActivity::class.java)
+            .putExtra("bookUrl", input)
+    }
+
+    override fun parseResult(resultCode: Int, intent: Intent?): TocReadResult? {
+        if (resultCode != RESULT_OK || intent == null) {
+            return null
+        }
+        return TocReadResult(
+            index = intent.getIntExtra("index", 0),
+            chapterPos = intent.getIntExtra("chapterPos", 0),
+            chapterChanged = intent.getBooleanExtra("chapterChanged", false),
+            bookmarkText = intent.getStringExtra(TocActivityResult.EXTRA_BOOKMARK_TEXT),
+            isBookmark = intent.getBooleanExtra(TocActivityResult.EXTRA_IS_BOOKMARK, false),
+        )
     }
 }

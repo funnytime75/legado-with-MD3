@@ -1,12 +1,15 @@
 package io.legado.app.ui.book.bookmark
 
 import android.app.Application
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.legado.app.data.dao.BookmarkDao
+import io.legado.app.data.appDb
 import io.legado.app.data.entities.Bookmark
+import io.legado.app.ui.main.MainActivity
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.GSON
 import io.legado.app.utils.createFileIfNotExist
@@ -16,6 +19,9 @@ import io.legado.app.utils.writeToOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -63,6 +69,8 @@ class AllBookmarkViewModel(
 
     private val _searchQuery = MutableStateFlow("")
     private val _collapsedGroups = MutableStateFlow<Set<String>>(emptySet())
+    private val _openReaderIntent = MutableSharedFlow<Intent>(extraBufferCapacity = 1)
+    val openReaderIntent: SharedFlow<Intent> = _openReaderIntent.asSharedFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<BookmarkUiState> = combine(
@@ -142,6 +150,27 @@ class AllBookmarkViewModel(
     fun deleteBookmark(bookmark: Bookmark) {
         viewModelScope.launch(Dispatchers.IO) {
             bookmarkDao.delete(bookmark)
+        }
+    }
+
+    fun openBookmark(bookmark: Bookmark) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val context = getApplication<Application>()
+            val book = appDb.bookDao.getBook(bookmark.bookName, bookmark.bookAuthor)
+            if (book == null) {
+                withContext(Dispatchers.Main) {
+                    context.toastOnUi("未找到书籍")
+                }
+                return@launch
+            }
+            val intent = MainActivity.createReadBookIntent(
+                context = context,
+                bookUrl = book.bookUrl,
+                chapterIndex = bookmark.chapterIndex,
+                chapterPos = bookmark.chapterPos,
+                bookmarkText = bookmark.bookText,
+            )
+            _openReaderIntent.emit(intent)
         }
     }
 
